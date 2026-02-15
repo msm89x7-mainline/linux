@@ -190,6 +190,10 @@
 	status = "okay";
 };
 
+&gps_mem {
+	status = "okay";
+};
+
 &gpu {
 	status = "okay";
 };
@@ -199,12 +203,20 @@
 	regulator-max-microvolt = <5500000>;
 };
 
+&ipa {
+	status = "okay";
+};
+
 &lab {
 	regulator-min-microvolt = <5500000>;
 	regulator-max-microvolt = <5500000>;
 };
 
 &lpass_codec{
+	status = "okay";
+};
+
+&mba_mem {
 	status = "okay";
 };
 
@@ -249,6 +261,21 @@
 	vddio-supply = <&pm8937_l6>;
 	qcom,dsi-phy-regulator-ldo-mode;
 
+	status = "okay";
+};
+
+&memshare {
+	status = "okay";
+};
+
+&modem {
+	mss-supply = <&pm8937_s1>;
+	pll-supply = <&pm8937_l7>;
+	status = "okay";
+};
+
+&mpss_mem {
+	reg = <0x0 0x86800000 0x0 0x5600000>;
 	status = "okay";
 };
 
