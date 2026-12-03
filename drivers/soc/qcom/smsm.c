@@ -378,10 +378,12 @@ static int smsm_parse_mbox(struct qcom_smsm *smsm, unsigned int host_id)
 	struct smsm_host *host = &smsm->hosts[host_id];
 	int ret = 0;
 
-	host->mbox_chan = mbox_request_channel(&smsm->mbox_client, host_id);
+	host->mbox_chan = mbox_request_channel_optional(&smsm->mbox_client, host_id);
 	if (IS_ERR(host->mbox_chan)) {
 		ret = PTR_ERR(host->mbox_chan);
 		host->mbox_chan = NULL;
+	} else if (!host->mbox_chan) {
+		ret = -ENOENT;
 	}
 
 	return ret;
