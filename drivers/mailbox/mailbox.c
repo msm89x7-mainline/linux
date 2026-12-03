@@ -408,24 +408,8 @@ int mbox_bind_client(struct mbox_chan *chan, struct mbox_client *cl)
 }
 EXPORT_SYMBOL_GPL(mbox_bind_client);
 
-/**
- * mbox_request_channel - Request a mailbox channel.
- * @cl: Identity of the client requesting the channel.
- * @index: Index of mailbox specifier in 'mboxes' property.
- *
- * The Client specifies its requirements and capabilities while asking for
- * a mailbox channel. It can't be called from atomic context.
- * The channel is exclusively allocated and can't be used by another
- * client before the owner calls mbox_free_channel.
- * After assignment, any packet received on this channel will be
- * handed over to the client via the 'rx_callback'.
- * The framework holds reference to the client, so the mbox_client
- * structure shouldn't be modified until the mbox_free_channel returns.
- *
- * Return: Pointer to the channel assigned to the client if successful.
- *		ERR_PTR for request failure.
- */
-struct mbox_chan *mbox_request_channel(struct mbox_client *cl, int index)
+static struct mbox_chan *__mbox_request_channel(struct mbox_client *cl, int index,
+						bool optional)
 {
 	struct fwnode_reference_args fwspec;
 	struct fwnode_handle *fwnode;
@@ -451,6 +435,8 @@ struct mbox_chan *mbox_request_channel(struct mbox_client *cl, int index)
 	ret = fwnode_property_get_reference_args(fwnode, "mboxes", "#mbox-cells",
 						 0, index, &fwspec);
 	if (ret) {
+		if (optional && ret == -ENOENT)
+			return NULL;
 		dev_err(dev, "%s: can't parse \"%s\" property\n", __func__, "mboxes");
 		return ERR_PTR(ret);
 	}
@@ -488,7 +474,47 @@ struct mbox_chan *mbox_request_channel(struct mbox_client *cl, int index)
 
 	return chan;
 }
+
+/**
+ * mbox_request_channel - Request a mailbox channel.
+ * @cl: Identity of the client requesting the channel.
+ * @index: Index of mailbox specifier in 'mboxes' property.
+ *
+ * The Client specifies its requirements and capabilities while asking for
+ * a mailbox channel. It can't be called from atomic context.
+ * The channel is exclusively allocated and can't be used by another
+ * client before the owner calls mbox_free_channel.
+ * After assignment, any packet received on this channel will be
+ * handed over to the client via the 'rx_callback'.
+ * The framework holds reference to the client, so the mbox_client
+ * structure shouldn't be modified until the mbox_free_channel returns.
+ *
+ * Return: Pointer to the channel assigned to the client if successful.
+ *		ERR_PTR for request failure.
+ */
+struct mbox_chan *mbox_request_channel(struct mbox_client *cl, int index)
+{
+	return __mbox_request_channel(cl, index, false);
+}
 EXPORT_SYMBOL_GPL(mbox_request_channel);
+
+/**
+ * mbox_request_channel_optional - Request a mailbox channel that may be absent.
+ * @cl: Identity of the client requesting the channel.
+ * @index: Index of mailbox specifier in 'mboxes' property.
+ *
+ * Like mbox_request_channel(), but a missing or empty 'mboxes' entry at
+ * @index is not an error.
+ *
+ * Return: Pointer to the channel assigned to the client if successful,
+ *		NULL if there is no entry at @index,
+ *		ERR_PTR for request failure.
+ */
+struct mbox_chan *mbox_request_channel_optional(struct mbox_client *cl, int index)
+{
+	return __mbox_request_channel(cl, index, true);
+}
+EXPORT_SYMBOL_GPL(mbox_request_channel_optional);
 
 struct mbox_chan *mbox_request_channel_byname(struct mbox_client *cl,
 					      const char *name)
