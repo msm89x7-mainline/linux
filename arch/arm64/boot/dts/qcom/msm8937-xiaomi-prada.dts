@@ -137,6 +137,14 @@
 	status = "okay";
 };
 
+&bam_dmux {
+	status = "okay";
+};
+
+&bam_dmux_dma {
+	status = "okay";
+};
+
 &blsp1_uart2 {
 	status = "okay";
 };
@@ -253,6 +261,10 @@
 	};
 };
 
+&gps_mem {
+	status = "okay";
+};
+
 &gpu {
 	status = "okay";
 };
@@ -268,6 +280,10 @@
 };
 
 &lpass_codec{
+	status = "okay";
+};
+
+&mba_mem {
 	status = "okay";
 };
 
@@ -311,6 +327,23 @@
 &mdss_dsi0_phy {
 	vddio-supply = <&pm8937_l6>;
 	qcom,dsi-phy-regulator-ldo-mode;
+
+	status = "okay";
+};
+
+&memshare {
+	status = "okay";
+};
+
+&modem {
+	mss-supply = <&pm8937_s1>;
+	pll-supply = <&pm8937_l7>;
+
+	status = "okay";
+};
+
+&mpss_mem {
+	reg = <0x0 0x86800000 0x0 0x5000000>;
 
 	status = "okay";
 };
